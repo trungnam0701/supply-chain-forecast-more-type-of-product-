@@ -1,10 +1,10 @@
 import numpy as np
 import tensorflow as tf
 from tensorflow.keras.layers import Layer
+from tensorflow.keras.saving import register_keras_serializable
 import pickle
 
-PATH = 'D:/Time_Series/suppy_chain_forcasting/supply_chain_forcasting(more products)/input/list_of_dataframe.pkl'
-
+@register_keras_serializable()
 class Attention(Layer):
     def __init__(self, units=32, **kwargs):
         super().__init__(**kwargs)
@@ -48,49 +48,13 @@ class Attention(Layer):
 
         # 4) Vector ngữ cảnh
         context = tf.reduce_sum(attn_weights * inputs, axis=1)
-        print("[5] context.shape:", context.shape)
         return context
     
     #Lưu tham số -> để lưu mô hình huấn luyện
     def get_config(self):
-        cfg = super.get_config()
+        cfg = super().get_config()
         cfg.update({'units':self.units})
         return cfg
-    
-def get_data():
-    try:
-        with open(PATH, 'rb') as f:
-            units_df_list = pickle.load(f)
-        return units_df_list
-    except Exception as e:
-        return 'Mở file thất bại'
-    
-def main():
-    #Lấy data
-    data = get_data()
-    
-    #Data đầu tiên
-    first_data = data[0]['qty']
-    
-    #5 ngày đầu tiên
-    data_5_day_first = first_data[:5]
-    
-    #Đổi giá trị sang mảng 2 chiều
-    qty_values_reshape = data_5_day_first.values.reshape(-1, 1)
-    print(qty_values_reshape)
-    
-    #Thêm chiều batch -> (1, timesteps, features)
-    qty_values_reshape = np.expand_dims(qty_values_reshape, axis=0)
-    print(f'Input Shape: {qty_values_reshape.shape}')
-    
-    
-    att = Attention(units=32)
-    context = att(qty_values_reshape)
-    print(f'Context: {context.numpy()}')
-        
-#Thực thi file main
-if __name__ == '__main__':
-    main()
 
 
 
